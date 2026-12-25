@@ -1,0 +1,10 @@
+import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';import esbuild from 'esbuild';
+const D=path.dirname(fileURLToPath(import.meta.url));process.chdir(D);const rd=f=>fs.readFileSync(f,'utf8'),b64=(f,t)=>`data:${t};base64,`+fs.readFileSync(f).toString('base64');
+const out=process.argv[2]||'Rickshaw_Raja_v4.html';
+const js=esbuild.buildSync({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2020',write:false,legalComments:'none',charset:'utf8'}).outputFiles[0].text;
+let css='';for(const [p,n,W] of [['baloo-2','Baloo 2',[700,800]],['mukta','Mukta',[500,700]]])for(const w of W)for(const l of ['latin','devanagari'])css+=`@font-face{font-family:"${n}";font-weight:${w};font-display:block;src:url(${b64(`node_modules/@fontsource/${p}/files/${p}-${l}-${w}-normal.woff2`,'font/woff2')}) format("woff2");unicode-range:${l==='latin'?'U+0000-00FF,U+2000-206F,U+2122':'U+0900-097F,U+1CD0-1CF6,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF'}}\n`;
+if(js.includes('</script'))throw Error('script tag in bundle');
+let h=rd('src/head.html').replace('<!--FONTS-->',()=>`<style>${css}</style>`).replace('/*CSS*/',()=>rd('src/style.css')).replace('<!--BODY-->',()=>rd('src/body.html'));
+const lic=['three','@fontsource/baloo-2','@fontsource/mukta'].map(p=>p+'\n'+rd(`node_modules/${p}/LICENSE`)).join('\n').replace(/--+>?/g,'==');
+h+=`\n<script>window.ART={shops:"${b64('art/shops.jpg','image/jpeg')}",homes:"${b64('art/homes.jpg','image/jpeg')}"}</script>\n<script>\n${js}\n</script>\n<!-- Embedded: three.js, Baloo 2, Mukta. Their licences:\n${lic}\n-->\n</body></html>`;
+fs.writeFileSync(out,h);console.log(out,(h.length/1e6).toFixed(2)+' MB');

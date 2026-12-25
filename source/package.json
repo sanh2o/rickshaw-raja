@@ -1,0 +1,16 @@
+{
+ "name": "rickshaw-raja-v4",
+ "private": true,
+ "version": "4.0.0",
+ "type": "module",
+ "scripts": {
+  "build": "node build.mjs ../site/index.html",
+  "test": "node tests/drive_test.mjs"
+ },
+ "dependencies": {
+  "three": "0.170.0",
+  "esbuild": "0.28.2",
+  "@fontsource/baloo-2": "5.3.1",
+  "@fontsource/mukta": "5.3.1"
+ }
+}
